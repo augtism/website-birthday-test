@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#211917">
+  <meta name="description" content="A pixel-art birthday card from two elephants on the savanna.">
+  <title>Le Elephants</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fff0d7;
+      --gold: #ffc47b;
+      --muted: #cdb19b;
+      --line: #68483a;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 50% 22%, #432a23 0%, #261c19 58%, #1b1514 100%);
+      color: var(--ink);
+    }
+    main { width: min(1040px, calc(100% - 56px)); margin-inline: auto; padding: 38px 0 32px; }
+    header { text-align: center; margin: 0 0 24px; }
+    .sun-mark {
+      width: 40px;
+      height: 28px;
+      image-rendering: pixelated;
+      display: block;
+      margin: 0 auto 12px;
+    }
+    h1 {
+      font: 500 clamp(2.65rem, 6.4vw, 5.25rem)/.98 Georgia, serif;
+      letter-spacing: -.073em;
+      margin: 0;
+    }
+    h1, header p, button { overflow-wrap: anywhere; }
+    h1 em { font-weight: inherit; color: var(--gold); padding-inline-end: .07em; }
+    header p { color: var(--muted); margin: 14px 0 0; font-size: .95rem; }
+    .card {
+      position: relative;
+      border: 1px solid var(--line);
+      padding: 8px;
+      background: #281d1b;
+      box-shadow: 0 18px 56px #120c0b80, inset 0 0 0 1px #ffdbad0b;
+    }
+    .card::before, .card::after {
+      content: "";
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      border-color: #d59767;
+      border-style: solid;
+      pointer-events: none;
+    }
+    .card::before { left: -1px; top: -1px; border-width: 2px 0 0 2px; }
+    .card::after { right: -1px; bottom: -1px; border-width: 0 2px 2px 0; }
+    .scene { width: 100%; height: auto; display: block; image-rendering: pixelated; background: #9c573f; }
+    .under-card, .editor-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .under-card { justify-content: center; padding-top: 20px; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 46px;
+      padding: 9px 19px;
+      border: 1px solid #d49260;
+      background: #ffc783;
+      color: #38231d;
+      font: 750 .88rem/1.25 system-ui, sans-serif;
+      border-radius: 4px;
+      box-shadow: 0 3px #845139;
+      cursor: pointer;
+    }
+    button:hover { background: #ffd8a3; }
+    button:active { box-shadow: 0 1px #845139; transform: translateY(2px); }
+    button:focus-visible { outline: 3px solid #fff0d7; outline-offset: 5px; }
+    button[hidden] { display: none; }
+    .secondary { color: var(--ink); background: #352622; border-color: #906855; box-shadow: none; }
+    .secondary:hover { background: #4b332b; }
+    .secondary:active { box-shadow: none; }
+    .replay-mark { font-size: 1.25rem; line-height: 1; }
+    .editor {
+      width: min(540px, calc(100% - 28px));
+      max-height: calc(100% - 28px);
+      padding: clamp(18px, 4vw, 29px);
+      border: 1px solid #906855;
+      border-radius: 6px;
+      background: #2e211e;
+      color: var(--ink);
+      box-shadow: 0 18px 60px #120c0bb3;
+    }
+    .editor::backdrop { background: #170f0fbd; }
+    .editor h2 { margin: 0; font: 500 2rem/1.1 Georgia, serif; }
+    .editor p, .editor small, .feedback { color: var(--muted); font-size: .85rem; }
+    .editor p { margin: 8px 0 16px; }
+    .editor-fields { display: grid; gap: 13px; }
+    .editor label { display: block; margin-bottom: 4px; font-size: .88rem; font-weight: 650; }
+    .editor :is(input, textarea) {
+      display: block;
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid #906855;
+      border-radius: 4px;
+      padding: 8px 10px;
+      background: #231a18;
+      color: var(--ink);
+      font: inherit;
+    }
+    .editor textarea { resize: vertical; }
+    .editor :is(input, textarea):focus { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .editor small { display: block; margin-top: 4px; }
+    .editor-actions { justify-content: end; gap: 8px; margin-top: 18px; }
+    .feedback { margin: 10px 0 0; text-align: center; }
+    .feedback:empty { margin: 0; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    @media (max-width: 600px) {
+      main { width: calc(100% - 28px); padding-top: 35px; }
+      header { margin-bottom: 22px; }
+      header p { font-size: .88rem; }
+      .card { padding: 5px; }
+      .under-card { padding-top: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <canvas id="sun-mark" class="sun-mark" width="20" height="14" aria-hidden="true"></canvas>
+      <h1 id="card-title">Le <em>Elephants</em></h1>
+      <p id="card-subtitle">Merry rizzmas soon</p>
+    </header>
+    <div class="card">
+      <canvas class="scene" id="scene" width="480" height="242" role="img" aria-label="Two pixel-art elephants spray water over a savanna lake at sunset, with giraffes, zebras, and hippos nearby.">The elephants’ message: Happy Birthday Momby</canvas>
+    </div>
+    <div class="under-card">
+      <button type="button" id="replay"><span class="replay-mark" aria-hidden="true">↻</span><span id="replay-label">Replay the animation</span></button>
+      <button type="button" id="toggle-spray" class="secondary" hidden="">Pause spray</button>
+      <button type="button" id="edit-card" class="secondary" aria-haspopup="dialog" hidden="">Edit card</button>
+    </div>
+    <p id="editor-feedback" class="feedback" role="status"></p>
+    <div id="birthday-wish" class="sr-only" role="status" aria-atomic="true"></div>
+    <noscript><p>Turn on JavaScript to see the elephants spray your birthday wish.</p></noscript>
+  </main>
+  <dialog class="editor" id="card-editor" aria-labelledby="editor-title">
+    <form id="copy-form">
+      <h2 id="editor-title">Edit your card</h2>
+      <p>Apply changes to this browser. Download HTML to make your edits the defaults for everyone who opens the file.</p>
+      <div class="editor-fields">
+        <div>
+          <label for="message-input">Elephants’ message</label>
+          <textarea id="message-input" name="message" rows="2" maxlength="60" aria-describedby="message-hint" required="" autofocus=""></textarea>
+          <small id="message-hint">Up to 60 characters. Use up to three lines.</small>
+        </div>
+        <div>
+          <label for="title-input">Page heading</label>
+          <input id="title-input" name="title" maxlength="72" required="">
+        </div>
+        <div>
+          <label for="subtitle-input">Subtitle</label>
+          <input id="subtitle-input" name="subtitle" maxlength="160">
+        </div>
+        <div>
+          <label for="replay-input">Replay button text</label>
+          <input id="replay-input" name="replay" maxlength="34" required="">
+        </div>
+      </div>
+      <div class="editor-actions">
+        <button id="cancel-edit" type="button" class="secondary">Cancel</button>
+        <button type="submit">Apply changes</button>
+        <button id="download-card" type="submit" class="secondary">Download HTML</button>
+      </div>
+    </form>
+  </dialog>
+  <script id="card-copy" type="application/json">{"message":"Happy\nBirthday\nMomby","title":"Le Elephants","subtitle":"Merry rizzmas soon","replay":"Replay the animation"}</script>
+  <script>
+    const canvas = document.querySelector("#scene");
+    const ctx = canvas.getContext("2d");
+    const backdrop = document.createElement("canvas");
+    const ground = backdrop.getContext("2d");
+    const finishedScene = document.createElement("canvas");
+    const finishedLayer = finishedScene.getContext("2d");
+    const replay = document.querySelector("#replay");
+    const sprayToggle = document.querySelector("#toggle-spray");
+    const wish = document.querySelector("#birthday-wish");
+    const draft = document.querySelector("#copy-form");
+    const editor = document.querySelector("#card-editor");
+    const edit = document.querySelector("#edit-card");
+    const download = document.querySelector("#download-card");
+    const feedback = document.querySelector("#editor-feedback");
+    const defaultCopy = JSON.parse(document.querySelector("#card-copy").textContent);
+    const storageKey = "savanna-card:" + location.pathname + ":" + JSON.stringify(defaultCopy);
+    const narrow = matchMedia("(max-width: 600px)");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const height = 242;
+    const waterColors = ["#f2ffed", "#d2ffec", "#a4eadf", "#78cfcd", "#4ea8b5"];
+    const sprayPeriod = 2.8;
+    let width;
+    let elephants;
+    let letters;
+    let endTime;
+    let droplets;
+    let frame = 0;
+    let sprayPaused = false;
+    let sprayTime = 0;
+    let copy = readCopy();
+
+    function cleanCopy(values) {
+      return {
+        message: values.message.split(/\r?\n/).map((line) => line.trim().replace(/\s+/g, " ")).filter(Boolean).join("\n"),
+        title: values.title.trim().replace(/\s+/g, " "),
+        subtitle: values.subtitle.trim(),
+        replay: values.replay.trim()
+      };
+    }
+
+    function readCopy() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (saved && Object.keys(defaultCopy).every((key) =>
+          typeof saved[key] === "string" && saved[key].length <= draft.elements.namedItem(key).maxLength)) {
+          const cleaned = cleanCopy(saved);
+          if (cleaned.message && cleaned.title && cleaned.replay && cleaned.message.split("\n").length <= 3) {
+            return cleaned;
+          }
+        }
+      } catch {
+        // Browser storage can be unavailable, including when opening a local file.
+      }
+      return defaultCopy;
+    }
+
+    function setPageCopy(root) {
+      const heading = root.querySelector("#card-title");
+      const split = copy.title.lastIndexOf(" ") + 1;
+      const accent = document.createElement("em");
+      accent.textContent = copy.title.slice(split);
+      heading.replaceChildren(copy.title.slice(0, split), accent);
+      root.querySelector("title").textContent = copy.title;
+      const subtitle = root.querySelector("#card-subtitle");
+      subtitle.textContent = copy.subtitle;
+      subtitle.hidden = copy.subtitle === "";
+      root.querySelector("#replay-label").textContent = copy.replay;
+      root.querySelector("#scene").textContent = "The elephants’ message: " + copy.message.replaceAll("\n", " ");
+    }
+
+    function downloadCard() {
+      const page = document.documentElement.cloneNode(true);
+      page.querySelector("#card-copy").textContent = JSON.stringify(copy).replaceAll("<", "\\u003c");
+      page.querySelector("#card-editor").removeAttribute("open");
+      page.querySelector("#edit-card").hidden = true;
+      page.querySelector("#toggle-spray").hidden = true;
+      page.querySelector("#toggle-spray").textContent = "Pause spray";
+      page.querySelector("#editor-feedback").textContent = "";
+      page.querySelector("#birthday-wish").textContent = "";
+      const file = new Blob(["<!DOCTYPE html>\n", page.outerHTML], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "index.html";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    }
+
+    function randomFrom(seed) {
+      let value = seed;
+      return () => {
+        value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+        return value / 4294967296;
+      };
+    }
+
+    function rect(layer, color, x, y, w, h = 1) {
+      layer.fillStyle = color;
+      layer.fillRect(Math.round(x), Math.round(y), w, h);
+    }
+
+    // Fill each scanline on integer coordinates to keep diagonal edges pixel-sharp.
+    function polygon(layer, color, points) {
+      const top = Math.min(...points.map((point) => point[1]));
+      const bottom = Math.max(...points.map((point) => point[1]));
+      layer.fillStyle = color;
+      for (let row = Math.floor(top); row < bottom; row += 1) {
+        const crossings = [];
+        const y = row + .5;
+        for (let index = 0, previous = points.length - 1; index < points.length; previous = index++) {
+          const [ax, ay] = points[previous];
+          const [bx, by] = points[index];
+          if ((ay > y) !== (by > y)) {
+            crossings.push(ax + (y - ay) * (bx - ax) / (by - ay));
+          }
+        }
+        crossings.sort((a, b) => a - b);
+        for (let index = 0; index < crossings.length - 1; index += 2) {
+          const left = Math.round(crossings[index]);
+          layer.fillRect(left, row, Math.round(crossings[index + 1]) - left, 1);
+        }
+      }
+    }
+
+    function cloud(x, y, scale, color, shine) {
+      const shape = [[0, 8], [12, 8], [12, 6], [26, 6], [26, 3], [43, 3], [43, 0],
+        [65, 0], [65, 2], [75, 2], [75, 5], [93, 5], [93, 7], [105, 7], [105, 9], [0, 9]];
+      polygon(ground, color, shape.map(([px, py]) => [x + px * scale, y + py * scale]));
+      rect(ground, shine, x + 21 * scale, y + 9 * scale, Math.round(58 * scale));
+      rect(ground, shine, x + 80 * scale, y + 10 * scale, Math.round(15 * scale));
+    }
+
+    function acacia(x, y, size, color, leaf, light) {
+      const shape = (shade, points) => polygon(ground, shade,
+        points.map(([px, py]) => [x + px * size, y + py * size]));
+      shape(color, [[-6, 0], [-3, -6], [-1, -28], [-10, -39], [-19, -42], [-19, -45],
+        [-7, -42], [0, -35], [2, -47], [6, -47], [4, -32], [15, -39], [24, -42], [25, -39],
+        [12, -33], [5, -25], [3, -9], [6, -1]]);
+      shape(color, [[-53, -42], [-53, -47], [-45, -47], [-45, -52], [-32, -52], [-32, -55],
+        [-17, -55], [-17, -58], [3, -58], [3, -61], [21, -61], [21, -57], [35, -57],
+        [35, -54], [43, -54], [43, -50], [52, -50], [52, -45], [59, -45], [59, -41],
+        [48, -39], [35, -40], [29, -38], [7, -40], [-5, -37], [-20, -41], [-38, -39]]);
+      shape(leaf, [[-49, -46], [-40, -50], [-29, -50], [-29, -53], [-11, -53], [-11, -56],
+        [7, -56], [7, -59], [20, -59], [20, -55], [32, -55], [32, -52], [41, -52], [41, -49],
+        [50, -45], [34, -46], [23, -43], [12, -47], [-3, -46], [-9, -43], [-30, -45]]);
+      shape(light, [[-29, -51], [-17, -51], [-17, -53], [3, -53], [8, -56], [20, -56],
+        [20, -53], [29, -53], [37, -50], [25, -51], [14, -50], [5, -51], [-3, -48], [-16, -49]]);
+    }
+
+    function grass(layer, x, y, size, color, flip = 1) {
+      polygon(layer, color, [[0, 0], [-5, -9], [-2, -8], [1, -4], [1, -16], [3, -13], [4, -4],
+        [9, -11], [12, -11], [7, -5], [5, 0]].map(([px, py]) => [x + px * size * flip, y + py * size]));
+    }
+
+    function paintLake() {
+      const bank = (color, points) => polygon(ground, color, points.map(([x, y]) => [x * width, y]));
+      bank("#af7458", [[.313, 199], [.347, 191], [.401, 187], [.461, 182], [.54, 183], [.633, 186],
+        [.691, 191], [.717, 201], [.734, 208], [.725, 216], [.759, 224], [.747, 229], [.695, 236],
+        [.614, 240], [.483, 239], [.393, 235], [.334, 233], [.287, 226], [.276, 216], [.295, 207]]);
+      bank("#784b48", [[.314, 202], [.345, 194], [.41, 190], [.475, 185], [.539, 186], [.627, 189],
+        [.681, 194], [.712, 202], [.722, 209], [.713, 216], [.746, 224], [.728, 230], [.695, 234],
+        [.614, 237], [.483, 236], [.386, 232], [.328, 230], [.294, 225], [.287, 216], [.303, 208]]);
+      bank("#456b71", [[.318, 203], [.35, 195], [.414, 192], [.472, 188], [.54, 188], [.625, 191],
+        [.676, 195], [.707, 203], [.72, 209], [.711, 216], [.737, 223], [.723, 229], [.689, 233],
+        [.616, 236], [.484, 234], [.398, 231], [.334, 228], [.301, 224], [.294, 217], [.308, 209]]);
+      bank("#567f80", [[.325, 206], [.36, 197], [.412, 194], [.469, 190], [.536, 190], [.605, 192],
+        [.67, 197], [.698, 203], [.709, 208], [.691, 215], [.628, 216], [.584, 213], [.528, 216],
+        [.462, 215], [.407, 217], [.361, 215], [.318, 218], [.304, 215]]);
+      bank("#42616b", [[.312, 222], [.366, 221], [.426, 224], [.492, 222], [.555, 225], [.629, 221],
+        [.68, 224], [.728, 224], [.704, 231], [.617, 234], [.488, 233], [.395, 229], [.341, 227]]);
+
+      const glimmers = [
+        [.392, 194, .063], [.472, 191, .062], [.548, 194, .075], [.364, 199, .064], [.425, 202, .046],
+        [.537, 200, .115], [.369, 207, .038], [.391, 213, .073], [.563, 205, .108], [.627, 210, .056],
+        [.319, 215, .03], [.325, 220, .073], [.435, 223, .075], [.521, 215, .039], [.6, 217, .09],
+        [.66, 224, .066], [.548, 228, .079], [.398, 227, .041], [.529, 232, .048], [.609, 231, .047]
+      ];
+      for (const [i, [x, y, length]] of glimmers.entries()) {
+        rect(ground, i % 3 === 0 ? "#a0aa93" : "#729a94", x * width, y, Math.round(length * width));
+      }
+      const rand = randomFrom(172);
+      for (let y = 191; y < 230; y += 2) {
+        const span = 16 + (y - 191) * .83;
+        const x = width / 2 - span * .7 + rand() * span * .3;
+        const shade = y < 202 ? "#efb687" : y < 214 ? "#be9b87" : "#87978b";
+        rect(ground, shade, x, y, Math.round(span * (.5 + rand() * .7)), y % 3 === 0 ? 2 : 1);
+        if (y % 4 === 1) rect(ground, shade, x + span * 1.2, y, 2 + Math.floor(rand() * 7));
+      }
+      for (const [x, y, scale, direction] of [[.315, 225, .55, 1], [.352, 230, .72, -1],
+        [.416, 236, .53, -1], [.641, 238, .82, 1], [.696, 229, .63, -1], [.731, 222, .88, 1]]) {
+        grass(ground, width * x, y, scale, "#4c4136", direction);
+        grass(ground, width * x + 2, y + 1, scale * .66, "#ad8056", -direction);
+      }
+    }
+
+    function giraffe(x, y, scale, direction) {
+      const shape = (color, points) => polygon(ground, color,
+        points.map(([px, py]) => [x + px * scale * direction, y + py * scale]));
+      shape("#694641", [[-15, -16], [-19, -8], [-18, -6], [-16, -10], [-13, -16]]);
+      shape("#654340", [[-14, -21], [-10, -23], [2, -23], [5, -28], [8, -46], [7, -52],
+        [9, -54], [10, -57], [12, -57], [12, -53], [15, -54], [16, -58], [18, -58],
+        [18, -53], [20, -51], [26, -50], [28, -46], [23, -44], [16, -45], [14, -34],
+        [12, -18], [10, -13], [11, 0], [7, 0], [6, -12], [2, -14], [1, -7], [2, 0],
+        [-1, 0], [-3, -7], [-2, -13], [-8, -13], [-11, -6], [-11, 0], [-14, 0], [-14, -10], [-16, -15]]);
+      shape("#c38958", [[-14, -20], [-10, -22], [4, -21], [7, -29], [10, -47], [10, -51],
+        [16, -52], [24, -49], [26, -46], [21, -45], [15, -47], [12, -34], [11, -18],
+        [8, -14], [9, -2], [8, -2], [6, -14], [1, -16], [-9, -15], [-12, -11],
+        [-12, -3], [-13, -3], [-13, -12], [-15, -16]]);
+      shape("#eab079", [[-12, -21], [4, -22], [7, -28], [10, -47], [13, -51], [19, -51],
+        [24, -49], [17, -49], [12, -45], [10, -33], [7, -23], [4, -20], [-9, -19]]);
+      for (const [px, py, w, h] of [[-12, -19, 4, 3], [-6, -22, 4, 3], [-5, -16, 5, 2],
+        [1, -19, 4, 4], [6, -23, 3, 4], [8, -29, 3, 4], [9, -36, 3, 4], [11, -42, 2, 3], [17, -51, 2, 2]]) {
+        shape("#805045", [[px, py], [px + w, py], [px + w, py + h], [px, py + h]]);
+      }
+    }
+
+    function zebra(x, y, scale, direction) {
+      const shape = (color, points) => polygon(ground, color,
+        points.map(([px, py]) => [x + px * scale * direction, y + py * scale]));
+      shape("#5d4246", [[-17, -16], [-22, -9], [-22, -5], [-19, -5], [-17, -11], [-13, -14]]);
+      shape("#5d4246", [[-17, -19], [-13, -23], [2, -21], [6, -22], [9, -33], [12, -37],
+        [13, -41], [16, -41], [16, -37], [21, -36], [20, -40], [23, -40], [24, -34],
+        [29, -30], [28, -25], [22, -24], [18, -27], [16, -23], [15, -16], [12, -12], [14, -2],
+        [13, 0], [9, 0], [8, -3], [7, -12], [4, -11], [4, 0], [0, 0], [0, -12],
+        [-9, -12], [-10, -6], [-9, 0], [-13, 0], [-15, -8], [-14, -12], [-18, -15]]);
+      shape("#d8b99d", [[-16, -19], [-12, -21], [3, -20], [8, -22], [12, -34], [16, -36],
+        [22, -35], [26, -31], [25, -27], [21, -27], [17, -30], [14, -23], [13, -16],
+        [10, -12], [12, -2], [10, -2], [8, -12], [5, -14], [-10, -14], [-12, -8], [-12, -2],
+        [-13, -2], [-14, -8], [-13, -13], [-16, -16]]);
+      for (const stripe of [[[-12, -21], [-9, -21], [-8, -14], [-11, -14]], [[-6, -21], [-3, -21],
+        [-2, -14], [-5, -13]], [[1, -20], [3, -20], [5, -14], [2, -13]], [[8, -22], [9, -25],
+        [15, -23], [14, -21]], [[10, -28], [12, -31], [17, -28], [16, -25]], [[18, -36],
+        [20, -35], [19, -31], [17, -32]], [[25, -31], [29, -30], [28, -26], [24, -26]]]) {
+        shape("#73585a", stripe);
+      }
+    }
+
+    function hippo(x, y, scale, direction) {
+      const shape = (color, points) => polygon(ground, color,
+        points.map(([px, py]) => [x + px * scale * direction, y + py * scale]));
+      rect(ground, "#87aaa3", x - 17 * scale, y, Math.round(35 * scale));
+      shape("#494954", [[-16, -1], [-15, -4], [-12, -6], [-10, -6], [-10, -9], [-7, -10], [-5, -7],
+        [2, -8], [3, -11], [6, -11], [7, -8], [9, -6], [15, -6], [18, -4], [18, -1], [11, 0], [-11, 0]]);
+      shape("#787183", [[-14, -3], [-10, -5], [-8, -8], [-6, -6], [2, -7], [4, -9], [6, -9],
+        [7, -6], [9, -5], [15, -5], [16, -3], [15, -2], [9, -2], [7, -3], [-1, -3], [-5, -2], [-11, -2]]);
+      shape("#393d48", [[4, -6], [6, -6], [6, -4], [4, -4]]);
+      shape("#524e5c", [[13, -5], [15, -5], [15, -4], [13, -4]]);
+    }
+
+    function paintBackdrop() {
+      const middle = Math.round(width / 2);
+      const bands = [[0, "#682f42"], [15, "#77374a"], [31, "#874052"], [49, "#9a4a56"], [66, "#af555a"],
+        [83, "#c26a61"], [99, "#d67c64"], [115, "#e4956e"], [133, "#eea875"],
+        [149, "#f6bc7f"], [164, "#f9cd89"]];
+      for (let index = 0; index < bands.length; index += 1) {
+        const [y, color] = bands[index];
+        rect(ground, color, 0, y, width, (bands[index + 1]?.[0] ?? 181) - y);
+      }
+
+      const rand = randomFrom(71);
+      for (let i = 0; i < width * 2; i += 1) {
+        const x = rand() * width;
+        const y = rand() * 173;
+        ground.globalAlpha = .10 + rand() * .12;
+        rect(ground, i % 2 === 0 ? "#ffe0ab" : "#642a53", x, y, 1 + Math.floor(rand() * 3));
+      }
+      ground.globalAlpha = 1;
+      cloud(width * .02 - 16, 31, .92, "#ad585f", "#b96365");
+      cloud(width * .71, 46, .84, "#b76466", "#c16c69");
+      cloud(width * .08 - 17, 76, 1.22, "#d17b6c", "#df8870");
+      cloud(width * .70, 103, 1.08, "#e89975", "#ecaa7b");
+      cloud(width * .02, 126, .73, "#f1a674", "#f3b280");
+
+      const sunRadius = 28;
+      for (let y = -sunRadius; y <= sunRadius; y += 1) {
+        const span = Math.floor(Math.sqrt(sunRadius ** 2 - y ** 2));
+        const shade = y < -7 ? "#ffe2a0" : y < 9 ? "#ffda93" : "#ffd08a";
+        rect(ground, shade, middle - span, 136 + y, span * 2 + 1);
+      }
+      rect(ground, "#efaa75", middle - 34, 144, 65, 2);
+      rect(ground, "#ed9d6e", middle - 22, 151, 60);
+
+      const ridge = (shade, points) => polygon(ground, shade,
+        [...points.map(([x, y]) => [x * width, y]), [width, 242], [0, 242]]);
+      ridge("#bf7561", [[0, 151], [.06, 143], [.15, 145], [.22, 154], [.31, 155], [.40, 162],
+        [.48, 164], [.57, 163], [.68, 154], [.75, 150], [.86, 139], [.92, 139], [1, 144]]);
+      ridge("#a46152", [[0, 161], [.12, 161], [.20, 167], [.30, 163], [.43, 170], [.57, 168],
+        [.68, 164], [.77, 164], [.90, 154], [1, 157]]);
+      acacia(width * .16, 169, .38, "#91514c", "#a66051", "#b36e5c");
+      acacia(width * .74, 171, .29, "#91514c", "#a86453", "#b3725a");
+      acacia(width * .84, 171, .38, "#91514c", "#a86453", "#b3725a");
+      ridge("#804a42", [[0, 171], [.07, 167], [.16, 169], [.26, 173], [.36, 175], [.45, 178],
+        [.57, 178], [.66, 176], [.79, 169], [.88, 171], [1, 166]]);
+      ridge("#673e37", [[0, 183], [.10, 177], [.20, 181], [.30, 181], [.41, 186], [.54, 185],
+        [.64, 187], [.76, 181], [.89, 182], [1, 178]]);
+      acacia(width * .075, 195, 1.10, "#4f3233", "#613b3b", "#915752");
+      acacia(width * .96, 197, .91, "#523334", "#663f3a", "#89524a");
+      ridge("#815042", [[0, 194], [.13, 190], [.27, 194], [.40, 190], [.56, 192], [.68, 189],
+        [.81, 192], [.93, 190], [1, 194]]);
+      ridge("#965e4a", [[0, 206], [.11, 202], [.22, 202], [.35, 198], [.49, 201], [.61, 198],
+        [.76, 202], [.92, 200], [1, 205]]);
+      ridge("#744737", [[0, 220], [.12, 213], [.23, 214], [.39, 221], [.54, 218], [.70, 216],
+        [.86, 212], [.96, 216], [1, 217]]);
+      ridge("#512f29", [[0, 231], [.08, 224], [.19, 226], [.33, 233], [.50, 236], [.63, 231],
+        [.75, 229], [.88, 222], [1, 230]]);
+
+      const groundShades = ["#b47556", "#c68c64", "#74473c", "#684036", "#4a2e2a"];
+      for (let i = 0; i < 490; i += 1) {
+        const x = rand() * width;
+        const y = 185 + rand() * 57;
+        ground.globalAlpha = .30 + rand() * .40;
+        rect(ground, groundShades[Math.floor(rand() * groundShades.length)], x, y,
+          1 + Math.floor(rand() * 6), i % 11 === 0 ? 2 : 1);
+      }
+      ground.globalAlpha = 1;
+      for (let i = 0; i < 90; i += 1) {
+        const x = rand() * width;
+        const y = 186 + rand() * 56;
+        const scale = (.16 + rand() * .65) * ((y - 170) / 61);
+        const shade = y > 227 ? "#402925" : i % 3 === 0 ? "#a8704a" : "#633d30";
+        grass(ground, x, y, scale, shade, i % 2 ? 1 : -1);
+      }
+      for (const [x, y, size, flip] of [[.03, 241, 1.7, 1], [.07, 242, 1.3, -1],
+        [.16, 239, .85, -1], [.85, 242, 1.3, 1], [.94, 241, 1.55, -1], [.99, 238, 1.5, 1]]) {
+        grass(ground, width * x, y, size, "#3c2725", flip);
+      }
+
+      paintLake();
+      giraffe(width * .332, 186, .84, 1);
+      giraffe(width * .416, 187, .62, 1);
+      zebra(width * .675, 187, .66, -1);
+      zebra(width * .61, 189, .57, -1);
+      hippo(width * .455, 213, .79, 1);
+      hippo(width * .585, 222, .58, -1);
+
+      const bird = (x, y) => polygon(ground, "#6d4146",
+        [[0, 0], [3, 0], [6, 3], [9, 1], [12, 1], [12, 2], [9, 3], [6, 5], [3, 2], [0, 1]]
+          .map(([px, py]) => [x + px, y + py]));
+      bird(width * .72, 112);
+      bird(width * .77, 119);
+      bird(width * .81, 108);
+    }
+
+    function elephant({ x, y, direction, colors }, time, spraying) {
+      const [outline, shadow, body, light, edge, ear, earLight] = colors;
+      const lifted = spraying ? Math.round(Math.sin(time * 12)) : 0;
+      const shape = (color, points) => polygon(ctx, color,
+        points.map(([px, py]) => [x + px * direction, y + py]));
+      const box = (color, px, py, w, h = 1) =>
+        rect(ctx, color, x + direction * px - (direction < 0 ? w : 0), y + py, w, h);
+
+      shape("#623b32", [[-54, 0], [-46, -4], [-18, -7], [21, -6], [40, -3], [49, 0],
+        [42, 4], [23, 7], [-31, 7], [-50, 4]]);
+      shape(outline, [[-40, -37], [-46, -32], [-49, -24], [-53, -22], [-58, -22],
+        [-58, -18], [-51, -17], [-46, -20], [-41, -29], [-36, -32]]);
+      shape(shadow, [[-33, -21], [-17, -21], [-14, -10], [-16, 0], [-29, 0], [-31, -3]]);
+      shape(shadow, [[7, -19], [21, -19], [21, -8], [24, -3], [23, 0], [10, 0]]);
+      shape(outline, [[-45, -37], [-45, -46], [-41, -52], [-34, -58], [-27, -61], [-15, -62],
+        [0, -60], [7, -57], [16, -59], [26, -57], [34, -52], [38, -43], [37, -34],
+        [30, -27], [19, -24], [14, -16], [12, -5], [15, -1], [15, 3], [0, 3], [-4, -1],
+        [-5, -18], [-17, -16], [-24, -17], [-27, -12], [-27, -3], [-24, 0], [-25, 4],
+        [-41, 4], [-45, 0], [-45, -13], [-43, -22], [-46, -29]]);
+      shape(body, [[-43, -36], [-42, -46], [-36, -54], [-26, -59], [-13, -60], [4, -56], [13, -54],
+        [20, -47], [23, -32], [16, -25], [12, -15], [9, -4], [12, 1], [1, 1], [-2, -2],
+        [-2, -18], [-7, -23], [-22, -21], [-26, -17], [-30, -11], [-30, -3], [-27, 2],
+        [-40, 2], [-43, -1], [-42, -16], [-40, -22], [-43, -28]]);
+      shape(light, [[-42, -37], [-40, -46], [-35, -52], [-26, -57], [-12, -58],
+        [0, -55], [-10, -53], [-20, -54], [-31, -50], [-37, -44], [-38, -34]]);
+      shape(shadow, [[-42, -28], [-35, -24], [-27, -23], [-28, -17], [-33, -11],
+        [-33, -4], [-37, -2], [-40, -3], [-39, -17], [-38, -22]]);
+      shape(shadow, [[-19, -23], [-7, -25], [-1, -31], [7, -28], [10, -21],
+        [7, -12], [6, -4], [2, -2], [1, -17], [-4, -20], [-14, -18], [-23, -19]]);
+      shape(edge, [[-38, -48], [-30, -54], [-22, -56], [-11, -56], [-11, -55],
+        [-24, -54], [-32, -51], [-38, -46]]);
+      box(edge, -38, -2, 3, 3);
+      box(light, -33, -2, 3, 3);
+      box(edge, 3, -2, 3, 2);
+      box(light, 8, -2, 2, 2);
+
+      // The raised tip is also the source of the water spray.
+      const trunk = (color, points) => shape(color, points.map(([px, py]) =>
+        [px, py + (px >= 48 ? lifted : 0)]));
+      trunk(outline, [[26, -52], [34, -51], [41, -46], [42, -39], [39, -31],
+        [39, -27], [44, -27], [48, -32], [50, -43], [57, -44], [62, -40],
+        [60, -30], [56, -23], [51, -18], [47, -16], [39, -16], [32, -20],
+        [29, -27], [29, -33], [24, -39]]);
+      trunk(body, [[27, -49], [34, -49], [39, -44], [39, -38], [36, -31], [37, -26],
+        [41, -24], [46, -25], [50, -30], [53, -41], [57, -41], [59, -38],
+        [57, -29], [53, -23], [47, -18], [40, -18], [35, -21], [32, -27], [32, -35]]);
+      trunk(light, [[45, -24], [49, -29], [52, -39], [54, -42], [58, -41], [58, -39],
+        [55, -39], [53, -31], [49, -25]]);
+      box(outline, 55, -41 + lifted, 3, 2);
+      box(edge, 52, -40 + lifted, 2);
+
+      shape(shadow, [[7, -58], [19, -60], [28, -57], [34, -51], [39, -46], [37, -40], [32, -34],
+        [25, -31], [14, -32], [7, -37], [4, -47]]);
+      shape(body, [[10, -57], [20, -58], [29, -54], [34, -50], [36, -46], [35, -42],
+        [31, -37], [24, -35], [12, -36], [7, -41], [7, -49]]);
+      shape(light, [[9, -54], [16, -57], [22, -57], [28, -54], [32, -50], [25, -52],
+        [22, -52], [20, -48], [16, -46], [10, -46]]);
+      shape(outline, [[-3, -56], [6, -59], [14, -56], [18, -51], [17, -41], [12, -33], [6, -28],
+        [-1, -30], [-9, -38], [-11, -45], [-9, -51]]);
+      shape(ear, [[-5, -53], [4, -57], [12, -54], [15, -50], [15, -42], [10, -35], [6, -31],
+        [0, -32], [-7, -40], [-8, -47]]);
+      shape(earLight, [[-5, -49], [1, -54], [8, -54], [12, -50], [12, -44], [8, -38],
+        [6, -36], [0, -39], [-4, -44]]);
+      shape(light, [[-8, -49], [-5, -53], [2, -56], [8, -56], [12, -54], [6, -54], [0, -52], [-6, -47]]);
+      box(edge, -3, -53, 4);
+      box(shadow, 9, -39, 3, 2);
+      shape("#fae0b1", [[32, -36], [39, -35], [44, -37], [43, -33], [39, -31], [34, -31], [31, -33]]);
+      const blinking = time >= 0 && (time + (direction === 1 ? .9 : 0)) % 3.4 > 3.24;
+      if (blinking) {
+        box(outline, 24, -45, 5, 2);
+      } else {
+        box(outline, 24, -48, 5, 6);
+        box("#fff3d6", 25, -48, 2, 2);
+      }
+      box(earLight, 27, -40, 5, 2);
+      box(ear, 28, -38, 3);
+      box(edge, 22, -53, 4);
+      box(shadow, 36, -29, 3);
+      box(shadow, 38, -25, 3);
+    }
+
+    const alphabet = {
+      A: ["01110", "11011", "10001", "11111", "11011", "10001", "10001"],
+      B: ["11110", "10011", "10001", "11110", "10001", "10011", "11110"],
+      C: ["01111", "11000", "10000", "10000", "10000", "11000", "01111"],
+      D: ["11110", "10011", "10001", "10001", "10001", "10011", "11110"],
+      E: ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+      F: ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
+      G: ["01111", "11000", "10000", "10111", "10001", "11001", "01111"],
+      H: ["10001", "10001", "11011", "11111", "10001", "10001", "10001"],
+      I: ["111", "010", "010", "010", "010", "010", "111"],
+      J: ["00111", "00010", "00010", "00010", "00010", "10010", "01100"],
+      K: ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+      L: ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+      M: ["10001", "11011", "11111", "10101", "10001", "10001", "10001"],
+      N: ["10001", "11001", "11001", "10101", "10011", "10011", "10001"],
+      O: ["01110", "11011", "10001", "10001", "10001", "11011", "01110"],
+      P: ["11110", "10011", "10001", "11110", "10000", "10000", "10000"],
+      Q: ["01110", "11011", "10001", "10001", "10101", "11010", "01101"],
+      R: ["11110", "10011", "10001", "11110", "10100", "10010", "10001"],
+      S: ["01111", "11000", "10000", "01110", "00001", "00011", "11110"],
+      T: ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+      U: ["10001", "10001", "10001", "10001", "10001", "11011", "01110"],
+      V: ["10001", "10001", "10001", "10001", "10001", "01010", "00100"],
+      W: ["10001", "10001", "10001", "10101", "10101", "11011", "10001"],
+      X: ["10001", "10001", "01010", "00100", "01010", "10001", "10001"],
+      Y: ["10001", "10001", "11011", "01110", "00100", "00100", "00100"],
+      Z: ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
+      0: ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+      1: ["010", "110", "010", "010", "010", "010", "111"],
+      2: ["01110", "10001", "00001", "00110", "01000", "10000", "11111"],
+      3: ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
+      4: ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+      5: ["11111", "10000", "10000", "11110", "00001", "00001", "11110"],
+      6: ["01110", "10000", "10000", "11110", "10001", "10001", "01110"],
+      7: ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+      8: ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
+      9: ["01110", "10001", "10001", "01111", "00001", "00001", "01110"],
+      "!": ["11", "11", "11", "11", "10", "00", "11"],
+      "?": ["01110", "10001", "00001", "00110", "00100", "00000", "00100"],
+      ".": ["00", "00", "00", "00", "00", "11", "11"],
+      ",": ["00", "00", "00", "00", "11", "01", "10"],
+      "'": ["11", "01", "10", "00", "00", "00", "00"],
+      "-": ["000", "000", "000", "111", "000", "000", "000"],
+      "♥": ["0000000", "0110110", "1111111", "1111111", "0111110", "0011100", "0001000"],
+      " ": ["00", "00", "00", "00", "00", "00", "00"]
+    };
+
+    const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter() : null;
+    const glyphRaster = document.createElement("canvas");
+    glyphRaster.height = 7;
+    const glyphContext = glyphRaster.getContext("2d", { willReadFrequently: true });
+
+    function rasterizeGlyph(character) {
+      const font = "bold 8px system-ui, sans-serif";
+      glyphContext.font = font;
+      const columns = Math.min(8, Math.max(2, Math.ceil(glyphContext.measureText(character).width)));
+      glyphRaster.width = columns;
+      glyphContext.font = font;
+      glyphContext.textAlign = "center";
+      glyphContext.textBaseline = "middle";
+      glyphContext.fillStyle = "#fff";
+      glyphContext.fillText(character, columns / 2, 3.5, columns);
+      const rgba = glyphContext.getImageData(0, 0, columns, 7).data;
+      return Array.from({ length: 7 }, (_, row) => Array.from({ length: columns }, (_, column) =>
+        rgba[(row * columns + column) * 4 + 3] > 72 ? "1" : "0").join(""));
+    }
+
+    function wrapGlyphs(glyphs, size, limit) {
+      const gap = size + 1;
+      const lines = [];
+      let first = 0;
+      while (first < glyphs.length) {
+        let end = first;
+        let breakAt = -1;
+        let span = -gap;
+        while (end < glyphs.length) {
+          const glyph = glyphs[end];
+          span += glyph.pattern[0].length * size + gap;
+          if (span > limit) break;
+          if (glyph.space) breakAt = end;
+          end += 1;
+        }
+        if (end < glyphs.length && !glyphs[end].space && breakAt > first) end = breakAt;
+        lines.push(glyphs.slice(first, end));
+        first = end + (glyphs[end]?.space ? 1 : 0);
+      }
+      return lines;
+    }
+
+    function makeLetterPixels() {
+      const rand = randomFrom(165);
+      const paragraphs = copy.message.toUpperCase().split("\n").map((line) => {
+        const characters = segmenter ? [...segmenter.segment(line)].map(({ segment }) => segment) : [...line];
+        return characters.map((character) => ({
+          space: character === " ",
+          pattern: alphabet[character === "’" ? "'" : character] ?? rasterizeGlyph(character)
+        }));
+      });
+      let size = narrow.matches ? 4 : 5;
+      const limit = width - (narrow.matches ? 28 : 52);
+      const textHeight = (count, scale) => count * 7 * scale + (count - 1) * (scale + 5);
+      let lines = paragraphs.flatMap((glyphs) => wrapGlyphs(glyphs, size, limit));
+      while (size > 1 && (lines.length > 3 || textHeight(lines.length, size) > 82)) {
+        size -= 1;
+        lines = paragraphs.flatMap((glyphs) => wrapGlyphs(glyphs, size, limit));
+      }
+      const gap = size + 1;
+      const lineGap = size + 5;
+      const top = Math.round((narrow.matches ? 66.5 : 64) - textHeight(lines.length, size) / 2);
+      return lines.flatMap((glyphs, line) => {
+        const lineWidth = glyphs.reduce((total, { pattern }) => total + pattern[0].length * size + gap, -gap);
+        let left = Math.round((width - lineWidth) / 2);
+        return glyphs.flatMap(({ pattern }, index) => {
+          const pixels = pattern.flatMap((row, y) => [...row].flatMap((pixel, x) => {
+            if (pixel === "0") return [];
+            const targetX = left + x * size;
+            const targetY = top + line * (7 * size + lineGap) + y * size;
+            const side = targetX < width / 2 ? 0 : 1;
+            const inwardIndex = side === 0 ? index : glyphs.length - index - 1;
+            return [{ x: targetX, y: targetY, row: y, size, side,
+              start: .76 + line * .60 + Math.min(inwardIndex * .105, .88) + rand() * .33,
+              flight: .55 + rand() * .36, bend: rand() * 27, tint: rand() < .12 }];
+          }));
+          left += pattern[0].length * size + gap;
+          return pixels;
+        });
+      });
+    }
+
+    function buildMessage() {
+      letters = makeLetterPixels();
+      endTime = letters.reduce((latest, pixel) => Math.max(latest, pixel.start + pixel.flight + .15), 4.3);
+    }
+
+    function buildScene() {
+      width = narrow.matches ? 310 : 480;
+      canvas.width = backdrop.width = finishedScene.width = width;
+      canvas.height = backdrop.height = finishedScene.height = height;
+      ctx.imageSmoothingEnabled = false;
+      elephants = [
+        { x: narrow.matches ? 66 : 114, y: 207, direction: 1,
+          colors: ["#47384e", "#6a5a77", "#a191a6", "#c2adc0", "#efc5be", "#975e79", "#cc8d9e"] },
+        { x: width - (narrow.matches ? 66 : 114), y: 211, direction: -1,
+          colors: ["#483748", "#755a73", "#aa8c9d", "#caa6b0", "#f4c6b5", "#98617a", "#d58b9b"] }
+      ];
+      paintBackdrop();
+      buildMessage();
+      const rand = randomFrom(440);
+      droplets = Array.from({ length: 93 }, () => ({
+        side: rand() < .5 ? 0 : 1, start: .12 + rand() * 2.87, duration: .52 + rand() * .34,
+        reach: rand(), height: rand(), drift: rand(), size: rand() < .69 ? 1 : 2,
+        color: waterColors[Math.floor(rand() * waterColors.length)]
+      }));
+    }
+
+    function cubic(t, start, first, second, end) {
+      const rest = 1 - t;
+      return rest ** 3 * start + 3 * rest ** 2 * t * first + 3 * rest * t ** 2 * second + t ** 3 * end;
+    }
+
+    function waterOrigin(side, time) {
+      const { x, y, direction } = elephants[side];
+      return { x: x + direction * 56, y: y - 44 + Math.round(Math.sin(time * 12)), direction };
+    }
+
+    function paintSpray(time) {
+      for (const drop of droplets) {
+        const progress = (time - drop.start) / drop.duration;
+        if (progress < 0 || progress > 1) continue;
+        const origin = waterOrigin(drop.side, time);
+        const spread = 11 + drop.reach * (narrow.matches ? 32 : 56);
+        const x = cubic(progress, origin.x, origin.x + origin.direction * 4,
+          origin.x + origin.direction * (spread - 8), origin.x + origin.direction * spread);
+        const y = cubic(progress, origin.y, origin.y - 57 - drop.height * 33,
+          origin.y - 88 - drop.height * 43, origin.y - 53 + drop.drift * 41);
+        ctx.globalAlpha = Math.min(1, (1 - progress) * 3.1);
+        rect(ctx, drop.color, x, y, drop.size, drop.size + (progress < .38 ? 2 : 0));
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function paintLetters(time) {
+      for (const pixel of letters) {
+        const progress = (time - pixel.start) / pixel.flight;
+        if (progress < 0) continue;
+        if (progress < 1) {
+          const origin = waterOrigin(pixel.side, time);
+          const x = cubic(progress, origin.x, origin.x + origin.direction * 13,
+            pixel.x - origin.direction * pixel.bend, pixel.x);
+          const y = cubic(progress, origin.y, origin.y - 68, pixel.y - pixel.bend, pixel.y);
+          const size = progress < .74 ? 2 : pixel.size - 1;
+          rect(ctx, waterColors[1], x, y, size, size);
+        } else {
+          rect(ctx, "#426976", pixel.x + 1, pixel.y + 2, pixel.size, pixel.size + 1);
+        }
+      }
+      for (const pixel of letters) {
+        const age = time - pixel.start - pixel.flight;
+        if (age < 0) continue;
+        const shade = age < .12 || pixel.tint ? waterColors[0] : waterColors[Math.min(3, 1 + Math.floor(pixel.row / 3))];
+        rect(ctx, shade, pixel.x, pixel.y, pixel.size, pixel.size);
+        if (pixel.tint && pixel.row < 5) rect(ctx, "#f7fff3", pixel.x, pixel.y, 2);
+      }
+    }
+
+    function paintSparkles(time) {
+      if (time < 2.35) return;
+      const points = [
+        [-1, -.31, 42, 3], [1, .31, 41, 3], [2, -.38, 65, 2], [3, .37, 69, 2],
+        [4, -.30, 109, 3], [5, .31, 113, 3], [6, -.19, 123, 2], [7, .18, 122, 2],
+        [8, -.26, 27, 1], [9, .25, 25, 1]
+      ];
+      for (const [index, offset, y, size] of points) {
+        const age = time - 2.35 - (index + 1) * .045;
+        if (age < 0) continue;
+        const x = Math.round(width * (.5 + offset));
+        const glint = age < 1.2 && Math.sin(age * 11 + index) > .05 ? 1 : 0;
+        const radius = size + glint;
+        ctx.globalAlpha = Math.min(1, age * 5) * (size === 1 ? .68 : .93);
+        rect(ctx, "#e5fff0", x, y - radius, 1, radius * 2 + 1);
+        rect(ctx, "#a7e7da", x - radius, y, radius * 2 + 1);
+        rect(ctx, "#ffffe7", x, y);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function draw(time) {
+      ctx.drawImage(backdrop, 0, 0);
+      const spraying = time < 3.1;
+      for (const animal of elephants) elephant(animal, time, spraying);
+      paintSpray(time);
+      paintSparkles(time);
+      paintLetters(time);
+    }
+
+    function paintFountains(time) {
+      for (let side = 0; side < elephants.length; side += 1) {
+        const source = waterOrigin(side, 0);
+        const targetX = Math.round(width / 2 - source.direction * 11);
+        const targetY = 197 + side * 3;
+        const phase = (time / sprayPeriod + side * .19) % 1;
+        const sway = Math.sin(phase * 2 * Math.PI);
+        const point = (position, spread = 0) => [
+          cubic(position, source.x, source.x + source.direction * 8, targetX - source.direction * 9, targetX),
+          cubic(position, source.y, 93 + 3 * sway, 93 + spread, targetY)
+        ];
+
+        for (let ring = 0; ring < 2; ring += 1) {
+          const age = (phase * 3 + ring * .5) % 1;
+          const radius = 2 + Math.round(age * 14);
+          ctx.globalAlpha = (1 - age) * .82;
+          rect(ctx, waterColors[2], targetX - radius, targetY + 2, 3 + radius);
+          rect(ctx, waterColors[3], targetX + 1, targetY - 1, radius);
+        }
+
+        ctx.globalAlpha = .6;
+        for (let i = 0; i <= 66; i += 1) {
+          const [x, y] = point(i / 66);
+          rect(ctx, waterColors[3], x, y, 2, i < 35 ? 2 : 1);
+        }
+        for (let i = 0; i < 24; i += 1) {
+          const progress = (i / 24 + phase * 2) % 1;
+          const [x, y] = point(progress, (i % 3 - 1) * 10);
+          ctx.globalAlpha = .52 + (i % 4) * .13;
+          rect(ctx, waterColors[i % 4], x, y, i % 5 === 0 ? 2 : 1, progress < .32 ? 3 : 2);
+        }
+        for (let i = 0; i < 5; i += 1) {
+          const age = (phase * 3 + i / 5) % 1;
+          ctx.globalAlpha = (1 - age) * .9;
+          rect(ctx, waterColors[i % 3], targetX + (i - 2) * age * 6,
+            targetY - Math.sin(age * Math.PI) * (4 + i), i === 2 ? 2 : 1);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function cacheFinishedScene() {
+      draw(endTime + .6);
+      finishedLayer.drawImage(canvas, 0, 0);
+    }
+
+    function drawLoop() {
+      ctx.drawImage(finishedScene, 0, 0);
+      paintFountains(sprayTime);
+    }
+
+    function startSpray(now) {
+      const start = now - sprayTime * 1000;
+      function animateSpray(timestamp) {
+        sprayTime = ((timestamp - start) / 1000) % sprayPeriod;
+        drawLoop();
+        frame = requestAnimationFrame(animateSpray);
+      }
+      frame = requestAnimationFrame(animateSpray);
+    }
+
+    function revealWish() {
+      wish.textContent = copy.message.replaceAll("\n", " ");
+    }
+
+    function play(delay = 0) {
+      cancelAnimationFrame(frame);
+      sprayPaused = false;
+      sprayTime = 0;
+      sprayToggle.hidden = true;
+      sprayToggle.textContent = "Pause spray";
+      wish.textContent = "";
+      if (reducedMotion.matches) {
+        sprayTime = .8;
+        cacheFinishedScene();
+        drawLoop();
+        revealWish();
+        return;
+      }
+
+      const start = performance.now() + delay;
+      draw(-.1);
+      function animate(now) {
+        const elapsed = Math.max(-.1, (now - start) / 1000);
+        if (elapsed < endTime) {
+          draw(elapsed);
+          frame = requestAnimationFrame(animate);
+        } else {
+          cacheFinishedScene();
+          drawLoop();
+          revealWish();
+          sprayToggle.hidden = false;
+          startSpray(now);
+        }
+      }
+      frame = requestAnimationFrame(animate);
+    }
+
+    const mark = document.querySelector("#sun-mark").getContext("2d");
+    polygon(mark, "#ffc47b", [[3, 8], [3, 6], [5, 6], [5, 4], [7, 4], [7, 3], [13, 3],
+      [13, 4], [15, 4], [15, 6], [17, 6], [17, 8]]);
+    rect(mark, "#ffc47b", 0, 9, 20);
+    rect(mark, "#cc8c66", 3, 11, 14);
+    rect(mark, "#9c604d", 6, 13, 8);
+    narrow.addEventListener("change", () => {
+      buildScene();
+      if (wish.textContent) {
+        cacheFinishedScene();
+        drawLoop();
+      }
+    });
+    reducedMotion.addEventListener("change", () => play());
+    replay.addEventListener("click", () => play());
+    sprayToggle.addEventListener("click", () => {
+      sprayPaused = !sprayPaused;
+      sprayToggle.textContent = sprayPaused ? "Resume spray" : "Pause spray";
+      if (sprayPaused) cancelAnimationFrame(frame);
+      else startSpray(performance.now());
+    });
+    edit.addEventListener("click", () => {
+      for (const [key, value] of Object.entries(copy)) {
+        const field = draft.elements.namedItem(key);
+        field.value = value;
+        field.setCustomValidity("");
+      }
+      editor.showModal();
+    });
+    document.querySelector("#cancel-edit").addEventListener("click", () => editor.close());
+    draft.addEventListener("input", (event) => event.target.setCustomValidity(""));
+    draft.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const updated = cleanCopy(Object.fromEntries(new FormData(draft)));
+      const problems = {
+        message: updated.message ? (updated.message.split("\n").length > 3 ? "Use up to three lines." : "") : "Enter a message.",
+        title: updated.title ? "" : "Enter a page heading.",
+        replay: updated.replay ? "" : "Enter a replay button label."
+      };
+      for (const [name, problem] of Object.entries(problems)) draft.elements.namedItem(name).setCustomValidity(problem);
+      if (!draft.reportValidity()) return;
+
+      copy = updated;
+      setPageCopy(document);
+      feedback.textContent = "";
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(copy));
+      } catch {
+        feedback.textContent = "Changes are applied for this visit. Download HTML to keep them.";
+      }
+      editor.close();
+      if (event.submitter === download) downloadCard();
+      buildMessage();
+      play();
+    });
+    edit.hidden = false;
+    setPageCopy(document);
+    buildScene();
+    play(570);
+  </script>
+
+
+</body></html>
