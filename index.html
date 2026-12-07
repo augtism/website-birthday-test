@@ -246,18 +246,19 @@
       const split = copy.title.lastIndexOf(" ") + 1;
       const accent = document.createElement("em");
       accent.textContent = copy.title.slice(split);
-      heading.replaceChildren(copy.title.slice(0, split), accent);
+      heading.textContent = copy.title.slice(0, split);
+      heading.appendChild(accent);
       root.querySelector("title").textContent = copy.title;
       const subtitle = root.querySelector("#card-subtitle");
       subtitle.textContent = copy.subtitle;
       subtitle.hidden = copy.subtitle === "";
       root.querySelector("#replay-label").textContent = copy.replay;
-      root.querySelector("#scene").textContent = "The elephants’ message: " + copy.message.replaceAll("\n", " ");
+      root.querySelector("#scene").textContent = "The elephants’ message: " + copy.message.replace(/\n/g, " ");
     }
 
     function downloadCard() {
       const page = document.documentElement.cloneNode(true);
-      page.querySelector("#card-copy").textContent = JSON.stringify(copy).replaceAll("<", "\\u003c");
+      page.querySelector("#card-copy").textContent = JSON.stringify(copy).replace(/</g, "\\u003c");
       page.querySelector("#card-editor").removeAttribute("open");
       page.querySelector("#edit-card").hidden = true;
       page.querySelector("#toggle-spray").hidden = true;
@@ -907,41 +908,50 @@
       frame = requestAnimationFrame(animateSpray);
     }
 
-    function revealWish() {
-      wish.textContent = copy.message.replaceAll("\n", " ");
+    function completeReveal(phase) {
+      sprayTime = phase;
+      cacheFinishedScene();
+      drawLoop();
+      wish.textContent = copy.message.replace(/\n/g, " ");
     }
 
-    function play(delay = 0) {
+    function play({ delay = 0, manual = false } = {}) {
       cancelAnimationFrame(frame);
       sprayPaused = false;
       sprayTime = 0;
       sprayToggle.hidden = true;
       sprayToggle.textContent = "Pause spray";
       wish.textContent = "";
-      if (reducedMotion.matches) {
-        sprayTime = .8;
-        cacheFinishedScene();
-        drawLoop();
-        revealWish();
+      const loop = !reducedMotion.matches;
+      if (!loop && !manual) {
+        completeReveal(.8);
         return;
       }
 
-      const start = performance.now() + delay;
+      // Start the clock on the first frame the browser can actually paint.
+      let start;
       draw(-.1);
       function animate(now) {
+        if (start === undefined) start = now + delay;
         const elapsed = Math.max(-.1, (now - start) / 1000);
         if (elapsed < endTime) {
           draw(elapsed);
           frame = requestAnimationFrame(animate);
-        } else {
-          cacheFinishedScene();
-          drawLoop();
-          revealWish();
+          return;
+        }
+
+        completeReveal(loop ? 0 : .8);
+        if (loop) {
           sprayToggle.hidden = false;
           startSpray(now);
         }
       }
       frame = requestAnimationFrame(animate);
+    }
+
+    function watchPreference(query, listener) {
+      if (typeof query.addEventListener === "function") query.addEventListener("change", listener);
+      else query.addListener(listener);
     }
 
     const mark = document.querySelector("#sun-mark").getContext("2d");
@@ -950,15 +960,15 @@
     rect(mark, "#ffc47b", 0, 9, 20);
     rect(mark, "#cc8c66", 3, 11, 14);
     rect(mark, "#9c604d", 6, 13, 8);
-    narrow.addEventListener("change", () => {
+    watchPreference(narrow, () => {
       buildScene();
       if (wish.textContent) {
         cacheFinishedScene();
         drawLoop();
       }
     });
-    reducedMotion.addEventListener("change", () => play());
-    replay.addEventListener("click", () => play());
+    watchPreference(reducedMotion, () => play());
+    replay.addEventListener("click", () => play({ manual: true }));
     sprayToggle.addEventListener("click", () => {
       sprayPaused = !sprayPaused;
       sprayToggle.textContent = sprayPaused ? "Resume spray" : "Pause spray";
@@ -1002,7 +1012,7 @@
     edit.hidden = false;
     setPageCopy(document);
     buildScene();
-    play(570);
+    play({ delay: 570 });
   </script>
 
 
