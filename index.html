@@ -838,13 +838,24 @@
       ctx.globalAlpha = 1;
     }
 
-    function draw(time) {
+    function drawLandscape(time, spraying) {
       ctx.drawImage(backdrop, 0, 0);
-      const spraying = time < 3.1;
       for (const animal of elephants) elephant(animal, time, spraying);
+    }
+
+    function draw(time) {
+      drawLandscape(time, time < 3.1);
       paintSpray(time);
       paintSparkles(time);
       paintLetters(time);
+    }
+
+    function drawStillReveal(opacity) {
+      const settledTime = endTime + .6;
+      drawLandscape(settledTime, false);
+      ctx.globalAlpha = opacity;
+      paintLetters(settledTime);
+      ctx.globalAlpha = 1;
     }
 
     function paintFountains(time) {
@@ -923,19 +934,20 @@
       sprayToggle.textContent = "Pause spray";
       wish.textContent = "";
       const loop = !reducedMotion.matches;
-      if (!loop && !manual) {
-        completeReveal(.8);
-        return;
-      }
+      const fadeOnly = !loop && !manual;
+      const fadeDuration = 1.2;
+      const drawIntro = fadeOnly
+        ? (elapsed) => drawStillReveal(Math.max(0, elapsed) / fadeDuration)
+        : draw;
 
       // Start the clock on the first frame the browser can actually paint.
       let start;
-      draw(-.1);
+      drawIntro(-.1);
       function animate(now) {
         if (start === undefined) start = now + delay;
         const elapsed = Math.max(-.1, (now - start) / 1000);
-        if (elapsed < endTime) {
-          draw(elapsed);
+        if (elapsed < (fadeOnly ? fadeDuration : endTime)) {
+          drawIntro(elapsed);
           frame = requestAnimationFrame(animate);
           return;
         }
